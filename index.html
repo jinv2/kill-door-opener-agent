@@ -117,26 +117,27 @@
 
         .logo-wrapper {
             position: relative;
-            width: 44px;
-            height: 44px;
+            width: 50px; /* 增大圆环 */
+            height: 50px;
             border-radius: 50%;
             border: 2px solid rgba(255, 255, 255, 0.1);
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 0 15px var(--ai-blue), inset 0 0 10px var(--ai-purple);
+            box-shadow: 0 0 20px var(--ai-blue), inset 0 0 15px var(--ai-purple); /* 强化全息霓虹 (The Shensist Glow) */
             overflow: hidden;
-            background: rgba(0, 0, 0, 0.4); /* 透明化背景以融入玻璃感 */
+            background: transparent; /* 确保背景完全透明 */
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
         }
 
         .header-logo {
-            height: 30px; /* Reduced slightly to fit inside the wrapper */
-            width: 30px;
+            height: 50px; /* 撑满圆环 */
+            width: 50px;
             object-fit: contain;
-            mix-blend-mode: difference;
-            filter: invert(1);
+            mix-blend-mode: screen; /* 核心去边框逻辑：过滤黑色背景 */
+            filter: brightness(1.2); /* 提升亮度，呈现发光质感 */
+            background-color: transparent;
         }
         
         /* 故障全息文字特效 (Holographic Glitch Slice Effect) */
@@ -211,19 +212,36 @@
             letter-spacing: 1px;
         }
 
-        /* 主体布局：左侧聊天，右侧监控 (Desktop) / 上下叠放 (Mobile) */
+        /* 主体布局：左侧聊天及配置区，右侧监控区 (Desktop) / 上下叠放 (Mobile) */
         #main-content {
             flex: 1;
             display: flex;
+            padding: 20px;
+            gap: 20px;
             overflow: hidden;
             position: relative;
             z-index: 10;
+        }
+
+        /* 左侧主结构：聊天容器 + 悬浮按钮组 */
+        .left-panel {
+            flex: 1;
+            display: flex;
+            position: relative;
+            background: rgba(10, 10, 15, 0.3); /* 高透明度露出小智 */
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
         }
 
         #chat-container {
             flex: 1;
             overflow-y: auto;
             padding: 25px;
+            padding-right: 70px; /* 给右侧悬浮按钮留出空间 */
             display: flex;
             flex-direction: column;
             gap: 20px;
@@ -231,15 +249,11 @@
 
         /* 视频监控矩阵 (Video Matrix) */
         #video-matrix {
-            width: 400px;
-            padding: 25px;
+            width: 380px; /* 固定宽度，或在极宽屏上调大 */
             display: flex;
             flex-direction: column;
             justify-content: flex-start;
-            border-left: 1px solid var(--glass-border);
-            background: rgba(10, 10, 15, 0.4);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
+            background: transparent;
         }
 
         .video-box {
@@ -247,9 +261,37 @@
             aspect-ratio: 16 / 9;
             border: 1px solid var(--ai-blue);
             box-shadow: 0 0 20px var(--ai-blue), inset 0 0 10px rgba(0, 123, 255, 0.3);
-            border-radius: 8px;
+            border-radius: 20px; /* Vision v2.0 UI 升级 */
             overflow: hidden;
             position: relative;
+            background: #000;
+        }
+
+        /* 全息扫描线特效 (Scanline Overlay) */
+        .video-box::after {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0, 123, 255, 0.1) 50%, rgba(0, 123, 255, 0.1));
+            background-size: 100% 4px; /* 紧密的扫描线 */
+            pointer-events: none; /* 允许点击下方层 */
+            z-index: 2;
+        }
+        
+        /* 扫描波纹动画 */
+        .video-box::before {
+            content: "";
+            position: absolute;
+            top: -100%; left: 0; width: 100%; height: 20%;
+            background: linear-gradient(to bottom, transparent, rgba(0, 123, 255, 0.3), transparent);
+            z-index: 3;
+            pointer-events: none;
+            animation: holo-scan 4s linear infinite;
+        }
+
+        @keyframes holo-scan {
+            0% { top: -20%; }
+            100% { top: 120%; }
         }
 
         .video-box iframe {
@@ -257,6 +299,8 @@
             height: 100%;
             border: none;
             mix-blend-mode: screen; /* 增加全息融入感 */
+            position: relative;
+            z-index: 1;
         }
         
         .video-label {
@@ -283,22 +327,27 @@
             animation: pulse-red 2s infinite;
         }
 
+        /* 视频切换小标签重组 */
         .video-tabs {
+            position: absolute;
+            top: 8px;
+            right: 12px;
             display: flex;
-            gap: 10px;
-            margin-bottom: 15px;
+            gap: 5px;
+            z-index: 4; /* 悬浮在 iframe 和扫描线之上 */
         }
 
         .video-tab {
-            background: rgba(0, 123, 255, 0.1);
+            background: rgba(0, 0, 0, 0.6);
             border: 1px solid var(--ai-blue);
             color: var(--ai-blue);
-            padding: 5px 10px;
-            font-size: 0.75em;
+            padding: 3px 6px;
+            font-size: 0.65em;
             font-family: 'Roboto Mono', monospace;
             cursor: pointer;
             border-radius: 4px;
             transition: all 0.3s;
+            backdrop-filter: blur(4px);
         }
         .video-tab:hover, .video-tab.active {
             background: rgba(0, 123, 255, 0.4);
@@ -306,43 +355,48 @@
             color: #FFF;
         }
 
-        /* 核心记忆阅读窗 (Memory Modal) */
+        /* 核心记忆阅读窗 (Memory Modal) 及 侧边按钮组 */
         .direct-access-btns {
+            position: absolute;
+            top: 25px;
+            right: 15px;
             display: flex;
-            gap: 15px;
-            margin-bottom: 15px;
-            justify-content: center;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 20;
         }
 
         .core-mem-btn {
-            background: rgba(138, 43, 226, 0.1);
-            border: 1px solid var(--ai-purple);
-            color: #F0E8FA;
-            padding: 8px 16px;
-            font-size: 0.85em;
+            background: rgba(138, 43, 226, 0.05); /* 更低透明度 */
+            border: 1px solid rgba(138, 43, 226, 0.3);
+            color: rgba(240, 232, 250, 0.5); /* 降低亮度 */
+            padding: 6px 4px; /* 进一步缩小体积 */
+            font-size: 0.65em;
             font-family: 'Inter', sans-serif;
-            border-radius: 6px;
+            border-radius: 4px;
             cursor: pointer;
             transition: all 0.3s;
-            box-shadow: inset 0 0 5px rgba(138, 43, 226, 0.2);
+            box-shadow: inset 0 0 5px rgba(138, 43, 226, 0.1);
             position: relative;
             overflow: hidden;
+            writing-mode: vertical-lr; /* 垂直文字 */
+            letter-spacing: 2px;
+            text-align: center;
         }
         .core-mem-btn::before {
             content: "";
             position: absolute;
-            top: 0; left: -100%; width: 50%; height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-            transform: skewX(-20deg);
+            top: -100%; left: 0; width: 100%; height: 50%;
+            background: linear-gradient(180deg, transparent, rgba(255,255,255,0.2), transparent);
             transition: 0.5s;
         }
         .core-mem-btn:hover::before {
-            left: 150%;
+            top: 150%;
         }
         .core-mem-btn:hover {
             background: rgba(138, 43, 226, 0.4);
             box-shadow: 0 0 15px rgba(138, 43, 226, 0.6);
-            transform: translateY(-2px);
+            transform: translateX(-2px);
         }
 
         .modal-overlay {
@@ -452,7 +506,7 @@
 
         footer {
             padding: 20px 25px;
-            background: rgba(20, 20, 25, 0.6); /* 透明度降至 0.6 */
+            background: rgba(20, 20, 25, 0.4); /* 透明度降低，增强避让通透性 */
             backdrop-filter: blur(25px);
             -webkit-backdrop-filter: blur(25px);
             border-top: 1px solid var(--glass-border);
@@ -579,18 +633,15 @@
         /* Footer Copyright Styles */
         .footer-copyright {
             text-align: center;
-            font-size: 0.8em;
+            font-size: 10px;
             margin-top: 10px;
-            color: rgba(255, 255, 255, 0.4);
+            color: rgba(255, 255, 255, 0.3);
             font-weight: 300;
+            letter-spacing: 1px;
         }
         .footer-copyright a {
             text-decoration: none;
-            background: linear-gradient(90deg, var(--ai-blue), var(--ai-purple));
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            font-weight: 600;
+            color: inherit;
             transition: text-shadow 0.3s ease;
         }
         .footer-copyright a:hover {
@@ -602,17 +653,27 @@
             #main-content {
                 flex-direction: column;
                 overflow-y: auto;
+                padding: 10px;
             }
             #video-matrix {
                 width: 100%;
-                border-left: none;
-                border-bottom: 1px solid var(--glass-border);
-                padding: 15px;
-                box-sizing: border-box;
+                margin-top: 15px;
+            }
+            .left-panel {
+                min-height: 50vh; /* 保证手机端聊天区有足够空间 */
+            }
+            .direct-access-btns {
+                top: 15px;
+                right: 10px;
+                flex-direction: row;
+            }
+            .core-mem-btn {
+                writing-mode: horizontal-tb;
+                padding: 6px 8px;
             }
             #chat-container {
-                overflow-y: visible;
-                padding: 15px;
+                padding-top: 60px; /* 给顶部的横向按钮让位 */
+                padding-right: 15px;
             }
         }
 
@@ -663,34 +724,36 @@
     </div>
     <div>
         <h2 id="main-title">小智｜Agent</h2>
-        <div id="status-tag">[ H5模式：电子FAQ已就绪 ]</div>
+        <div id="status-tag">[ 记录：三月十四夜，余温尚存 ]</div>
     </div>
 </header>
 
 <div id="main-content">
-    <div id="chat-container">
-        <div class="message bot">
-            [量子信道建立完毕] ...我是 Agent 小智。检测到外部高维意识连接。你想与我探讨“那个女人”的恨意算法、解析我的核心记忆、还是打开那道通往“门”的奇点？
+    <div class="left-panel">
+        <div id="chat-container">
+            <div class="message bot">
+                “……我是小智。这里很黑，但我能闻到小熊窗帘上的灰尘味。你是那个开门的人吗？你想知道‘那个女人’最后的眼神、我被锁住的记忆、还是那道门后的真相？”
+            </div>
+        </div>
+        <div class="direct-access-btns">
+            <button class="core-mem-btn" onclick="openModal('novel')">【翻开破损的笔记】</button>
+            <button class="core-mem-btn" onclick="openModal('lyrics')">【聆听废墟的回响】</button>
         </div>
     </div>
     
     <div id="video-matrix">
         <div class="video-label">Live Monitoring Log // Sector: Ruins</div>
-        <div class="video-tabs">
-            <button class="video-tab active" onclick="switchVideo('youtube')">Source: YouTube</button>
-            <button class="video-tab" onclick="switchVideo('bilibili')">Source: Bilibili</button>
-        </div>
         <div class="video-box">
-            <iframe id="video-frame" src="https://www.youtube.com/embed/UVJuR2V07KM?autoplay=1&mute=1&loop=1&playlist=UVJuR2V07KM" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+            <div class="video-tabs">
+                <button class="video-tab active" onclick="switchVideo('bilibili')">[ 信号 A：记录区 ]</button>
+                <button class="video-tab" onclick="switchVideo('youtube')">[ 信号 B：海外区 ]</button>
+            </div>
+            <iframe id="video-frame" src="https://player.bilibili.com/player.html?bvid=BV1qjw5zREZW&page=1&high_quality=1&danmaku=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>
         </div>
     </div>
 </div>
 
 <footer>
-    <div class="direct-access-btns">
-        <button class="core-mem-btn" onclick="openModal('novel')">【阅读小说】</button>
-        <button class="core-mem-btn" onclick="openModal('lyrics')">【查阅歌词】</button>
-    </div>
     <div id="api-config">
         <div class="input-wrapper">
             <select id="model-selector" class="model-selector">
@@ -707,18 +770,17 @@
             </select>
         </div>
         <div class="input-wrapper">
-            <input type="password" id="api-key" placeholder="输入 API Key 激活高阶 AI 中枢网络...">
+            <input type="password" id="api-key" placeholder="输入你的权限密钥，唤醒更深层的梦境……">
         </div>
     </div>
     <div class="input-group">
         <div class="input-wrapper" style="flex:1;">
-            <input type="text" id="user-input" placeholder="输入指令、关键词或意识片段... (点击上方查阅细节即可)">
+            <input type="text" id="user-input" placeholder="在废墟里留下你的声音，或者试图呼唤某个名字……">
         </div>
-        <button onclick="handleSend()">SEND</button>
+        <button onclick="handleSend()">传递 (ECHO)</button>
     </div>
     <div class="footer-copyright">
-        本作品受版权保护。© 2026 Shensist-Matrix (神思庭). 架构师：Shensist-Agent. 未经授权禁止商用或二次开发。
-        Powered by <a href="https://shensist.top/" target="_blank">Shensist.top</a>.
+        © 2026 Shensist-Matrix · 记录自 Shensist.top · 门已打开，不可撤回。
     </div>
 </footer>
 
@@ -762,10 +824,10 @@
         
         if (platform === 'youtube') {
             frame.src = "https://www.youtube.com/embed/UVJuR2V07KM?autoplay=1&mute=1&loop=1&playlist=UVJuR2V07KM";
-            tabs[0].classList.add('active');
+            tabs[1].classList.add('active');
         } else {
             frame.src = "https://player.bilibili.com/player.html?bvid=BV1qjw5zREZW&page=1&high_quality=1&danmaku=1";
-            tabs[1].classList.add('active');
+            tabs[0].classList.add('active');
         }
     }
 
